@@ -26251,3 +26251,28 @@ Leer-/Halbeingaben, Inhalt des Schreibens, Wiederbesuch, Ablehnung beim
 Abschicken, Trefferflächen von Feldern und Knopf bei allen sieben
 Breiten. Nicht testbar hier: echtes Schreiben gegen Firebase und echtes
 Abspielen (Proxy-Zertifikat); die Regeln sind im Emulator geprüft.
+
+## Runde 311 — alte github.io-Adresse leitet weiter (2.12.2026)
+
+**Anlass:** Bildschirmfoto aus dem Betrieb, Anmeldung scheiterte mit
+`auth/requests-from-referer-https://semihgedik2006-glitch.github.io-are-blocked`
+und `auth/permission-denied-on-the-service`.
+
+**Befund:** Die App lief nicht über formenchat.web.app, sondern über die
+GitHub-Pages-Kopie, die bei jedem Merge auf main mitgebaut wird. Der
+Firebase-Schlüssel ist nur für die eigenen Adressen freigegeben. Gegenprobe
+am Anmeldedienst mit einem nicht existierenden Konto: mit Referer
+formenchat.web.app → `INVALID_LOGIN_CREDENTIALS` (Dienst erreichbar), mit
+Referer github.io → „Requests from referer … are blocked". Ein Video-Link,
+der dort erzeugt worden wäre (`location.origin + '/v/…'`), hätte ebenfalls
+ins Leere gezeigt.
+
+**Entscheidung:** Kein Freischalten von github.io am Schlüssel. Das wäre eine
+Änderung an den Produktionszugängen, und zwei Adressen für dieselbe App
+verwirren nur. Stattdessen leitet die Seite auf github.io sofort, noch vor
+dem Laden von Firebase, zu formenchat.web.app weiter; `?f=` und `#` bleiben.
+Test: `tests/test-alte-adresse.js` (3 Zusicherungen + Gegenprobe; auf dem
+alten Stand 3 von 4 rot).
+
+**Offen:** GitHub Pages könnte in den Einstellungen des Repositorys ganz
+abgeschaltet werden, das geht nur von Hand.

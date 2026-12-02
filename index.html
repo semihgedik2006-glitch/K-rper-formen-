@@ -11,7 +11,7 @@
 <!-- Zweite Reihe hinter der Maskierung: selbst wenn irgendwo ein esc()
      fehlt, führt der Browser nichts aus, was nicht hier steht.
      Erzeugt und geprüft von tools/csp.js, siehe tests/test-csp.js. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com 'sha256-xGynjGfEeWO0QZUgTm2vcM/FXFapTmDF6iVNCme7v/I=' 'sha256-r6QiXTPqBZlRmiXpoeoU4SfESCYjXKT1UEAa1lb8Y/0=' 'sha256-HpTgZSYMWCQix6T1A7iHHM2hobkI0BVaK5bQHVSs97Q='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; media-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; worker-src 'self'; manifest-src 'self'; frame-src https://formenchat.firebaseapp.com/__/auth/iframe https://formenchat-probe.firebaseapp.com/__/auth/iframe; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com 'sha256-3/IpHaDjsj4BcBnsaoyfSembUm5t7/Mm72Rfj04iess=' 'sha256-r6QiXTPqBZlRmiXpoeoU4SfESCYjXKT1UEAa1lb8Y/0=' 'sha256-e1z6a0KhNUCnP38cD1mQ2G/gGPaCUDrDHFw6N7KMjFw='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; media-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; worker-src 'self'; manifest-src 'self'; frame-src https://formenchat.firebaseapp.com/__/auth/iframe https://formenchat-probe.firebaseapp.com/__/auth/iframe; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <!-- Kein Caching der HTML-Datei: damit Updates auf dem Handy sofort ankommen -->
 <meta http-equiv="Cache-Control" content="max-age=0, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
@@ -15498,6 +15498,15 @@ body > .msg-sheet.show ~ .formi-blase{visibility:hidden}
    Die Schrift hing bis zum 17.9. an diesem Block: das Stylesheet kam
    mit media="print" herein und wurde hier auf "all" gestellt. Seit die
    Schriften lokal liegen, ist das nicht mehr nötig. */
+/* Alte Kopie unter github.io → echte Adresse (2.12.2026).
+   GitHub Pages baut den Hauptzweig bis heute mit aus. Dort lehnt Firebase
+   jede Anmeldung ab (Schlüssel nur für die eigene Adresse freigegeben:
+   „auth/requests-from-referer-…github.io-are-blocked“), und Video-Links
+   zeigten auf github.io/v/…, das es nicht gibt. Wer dort landet, kommt
+   ohne Umweg zu formenchat.web.app — Firmenkennung (?f=) und # bleiben. */
+if (/\.github\.io$/i.test(location.hostname)) {
+  location.replace('https://formenchat.web.app/' + location.search + location.hash);
+}
 (function () {
   var f = document.getElementById('loadingForce');
   if (f) f.addEventListener('click', function () {
@@ -24188,6 +24197,10 @@ function renderAlles(){
    Datenbank, und am Empfangstablet ist „neu" für den Nächsten ohnehin
    genauso neu. */
 var NEUIGKEITEN = [
+  { id:'2026-12-02-adresse', datum:'02.12.2026', art:'fix', titel:'Alte Adresse leitet zur App weiter', wo:'home', punkte:[
+    'Wer StudioChat über die alte github.io-Adresse öffnet, landet automatisch auf formenchat.web.app.',
+    'Behoben: Anmelden scheiterte dort mit „requests-from-referer … are blocked“.'
+  ]},
   { id:'2026-11-26-video-namen', datum:'26.11.2026', art:'neu', titel:'Geteilte Videos: wer geschaut hat', wo:'docs', punkte:[
     'Wer einen Video-Link öffnet, gibt vor dem Abspielen Vor- und Nachnamen ein.',
     'Dokumente → „Geteilte Videos" → „Wer hat geschaut?": alle Namen mit Datum und Uhrzeit, der Neueste oben.',
