@@ -26276,3 +26276,56 @@ alten Stand 3 von 4 rot).
 
 **Offen:** GitHub Pages könnte in den Einstellungen des Repositorys ganz
 abgeschaltet werden, das geht nur von Hand.
+
+## Runde 312 — Formi etwas beibringen, direkt im Gespräch (8.12.2026)
+
+**Anlass:** Sprachnachricht von Thomas: Er möchte Formi erklären, wie man
+eine Chipkarte programmiert, und fragt, ob das „einfach durch Erklären"
+geht. Dazu der Wunsch: „das man das direkt in formi machen kann oder mit
+formi im chat und das es auch per sprachnachricht funktioniert … super
+leicht und simpel".
+
+**Vorher:** Es ging schon, aber nur über die Karte „Formi lernt" →
+„Wissen vorschlagen" auf der Formi-Seite. Die Karte sieht nur die Leitung,
+man muss getippt Thema und Text eintragen, und man muss sie erst finden.
+
+**Gebaut:**
+- Im Gespräch erkennt Formi „Merk dir …", „Lerne …", „Ich erklär dir …",
+  „Bring dir bei …" und „Formi etwas beibringen", ohne KI und auch bei
+  langen Sätzen (der Schnellweg nimmt sonst nur 160 Zeichen). Es erscheint
+  eine Karte mit Thema (der erste Satz) und Text, beides änderbar.
+  „Merk dir, wie man X macht" füllt nur das Thema; die Erklärung kommt
+  danach.
+- „Erzählen": Spracherkennung des Browsers mit `continuous`. Sie endet nach
+  Pausen von selbst und wird dann neu gestartet, bis man „Fertig" drückt
+  (höchstens 10 Minuten). Das Gesprochene läuft live ins Feld.
+- „In Schritte ordnen": `gehirnUmformen` mit `art:'anleitung'`, gibt
+  nummerierte Schritte plus „Wichtig:"-Zeilen zurück. Die Antwort der KI
+  wird im Server begrenzt (`gehirnAnleitungText`: 18 Zeilen, 220 Zeichen
+  je Zeile, 4000 Zeichen zusammen).
+- Abschicken: Die Leitung geht wie bisher über `gehirnWissen` →
+  `vorschlagen`. Mitarbeiter schicken eine Idee an die Leitung
+  („Wissen für Formi – …"), weil der Server Wissensvorschläge nur von
+  der Leitung annimmt.
+- Vorschlag „Formi etwas beibringen" im Formi-Fenster (statt des Beispiels
+  „Wie wasche ich die Westen?") und als Befehl auf der Formi-Seite; Hinweis
+  in „Formi lernt".
+
+**Bewusst so gelassen:**
+- **Vier Augen bleiben.** Einen eigenen Vorschlag gibt jemand anderes frei.
+  Das prüft der Worker, und es schützt davor, dass ein Versprecher beim
+  Diktieren ungeprüft zum Wissen für alle wird. Die Karte sagt das offen.
+- **Keine aufgenommene Sprachnachricht mit Abschrift auf dem Server.** Die
+  Spracherkennung des Browsers reicht (Chrome, Safari, auch am iPhone), und
+  es geht kein Ton über unsere Server. Wo es sie nicht gibt, fehlt der
+  Knopf; dann bleibt das Mikrofon der Tastatur.
+
+**Tests:** `tests/test-formi-beibringen.js` (39 Zusicherungen) prüft mit
+einer ferngesteuerten Spracherkennung: Erkennen ohne KI, Erzählen mit
+Neustart nach einer Pause, Ordnen, Abschicken bei Leitung und Mitarbeiter,
+Gegenproben mit normalen Fragen, Trefferflächen bei 7 Breiten in den
+Dichten normal und kompakt. In `test-gehirn-aktion.js` kommen 4 Prüfungen
+für die Begrenzung im Server dazu.
+
+**Nicht testbar hier:** die echte Spracherkennung am iPhone, die echte KI
+beim Ordnen und die echte Freigabe im Leitstand.

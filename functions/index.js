@@ -8008,12 +8008,44 @@ function gehirnStichpunkteText(roh) {
   const zeilen = String(roh || '').split(/\n+/).map(z => z.replace(/^[\s•*\-–]+/, '').trim()).filter(Boolean).slice(0, 8);
   return zeilen.map(z => '• ' + z.slice(0, 120)).join('\n').slice(0, 700);
 }
+/* Formi beibringen (Runde 312, 8.12.2026): aus einer gesprochenen
+   Erklärung („ähm, also zuerst …") nummerierte Schritte. Höchstens 15
+   Schritte, je Zeile 220 Zeichen, zusammen 4000 Zeichen; das Thema
+   höchstens 80 Zeichen. Leer, wenn nichts Brauchbares kam. */
+function gehirnAnleitungText(roh) {
+  const zeilen = String(roh || '').split(/\n+/).map(z => z.replace(/^[\s•*\-–]+/, '').trim()).filter(Boolean).slice(0, 18);
+  let n = 0;
+  return zeilen.map(z => {
+    if (/^(wichtig|achtung|hinweis)\s*:/i.test(z)) return z.slice(0, 220);
+    n += 1;
+    return n + '. ' + z.replace(/^\d+\s*[.)]\s*/, '').slice(0, 220);
+  }).join('\n').slice(0, 4000);
+}
+function gehirnAnleitungThema(roh) {
+  return String(roh || '').replace(/[\r\n]+/g, ' ').replace(/^[„"']+|[“"']+$/g, '').trim().slice(0, 80);
+}
 exports.gehirnUmformen = region
   .runWith({ timeoutSeconds: 60, memory: '256MB' })
   .https.onCall(async (data, context) => {
     const { profil } = await anruferProfil(context);
     const firma = await firmaVonProfil(profil);
     if (!gehirnErlaubt(firma)) throw new functions.https.HttpsError('permission-denied', 'Formi ist für diesen Betrieb nicht eingerichtet.');
+    if ((data || {}).art === 'anleitung') {
+      const lang = String((data || {}).text || '').trim().slice(0, 5000);
+      if (lang.length < 20) throw new functions.https.HttpsError('invalid-argument', 'Kein Text.');
+      await tagesGrenze('gehirnUmformen', 200, firma);
+      const thema = String((data || {}).thema || '').trim().slice(0, 120);
+      const sysA = 'Du machst aus einer gesprochenen Erklärung eine klare Schritt-für-Schritt-Anleitung für Mitarbeiter eines EMS-Studios. ' +
+        'Schreibe auf Deutsch höchstens 15 kurze Schritte, je ein Satz mit höchstens 25 Wörtern, jeder in einer eigenen Zeile, ohne Nummern. ' +
+        'Nichts erfinden, nichts weglassen, was man tun muss; Füllwörter, Wiederholungen und Versprecher weg. ' +
+        'Warnungen als eigene Zeile, die mit „Wichtig:" beginnt. Keine Kundennamen und keine Gesundheitsdetails übernehmen. ' +
+        'Dazu ein kurzes Thema mit höchstens 8 Wörtern. Antworte NUR mit JSON: {"thema":"…","text":"Schritt\nSchritt"}';
+      let rohA = null;
+      try { rohA = await kiJson(sysA, (thema ? 'Thema: ' + thema + '\n\n' : '') + lang, process.env.GEMINI_API_KEY || ''); } catch (e) { console.error('gehirnUmformen (Anleitung):', e.message); }
+      const neuA = gehirnAnleitungText(rohA && rohA.text);
+      if (!neuA) throw new functions.https.HttpsError('unavailable', 'Das hat gerade nicht geklappt — dein Text bleibt, wie er ist.');
+      return { text: neuA, thema: gehirnAnleitungThema(rohA && rohA.thema) };
+    }
     const text = String((data || {}).text || '').trim().slice(0, 1500);
     if (!text) throw new functions.https.HttpsError('invalid-argument', 'Kein Text.');
     await tagesGrenze('gehirnUmformen', 200, firma);
@@ -9679,7 +9711,7 @@ exports.noxFormi = region
     }
   });
 
-exports.__intern = { vertretungVorschlag, vertretungText, gehirnBildSystem, gehirnBildErgebnis, GEHIRN_BILD_AKTIONEN, GEHIRN_BILD_PERSON, gehirnKlareFrage, stempelErinnerungen, stempelErinnernMail, stempelErinnernFirma, formiTagText, formiSchichtendeText, formiMaterialNeu, formiFristVorbei, formiSchichtEndeIn, abschlussZeilenPruefen, monateVor, eigeneAbschlussZeile, eigeneRegel, antragUhrPruefen, ANTRAG_TAGE_MAX, erlaubteSchritte, schrittWaehlen, tagesStand, gehirnErlaubt, gehirnWissenPruefen, gehirnVonId, gehirnAuftrag, gehirnBewertungPruefen, gehirnVerlaufText, gehirnAktionSystem, formiCodeLesen, formiMailText, formiCodeHash, formiGleich, FORMI_MAIL_RE, gehirnMehrfach, gehirnErinnerungPruefen, gehirnStichpunkteText, GEHIRN_FIRMEN, GEHIRN_TEXT_MAX,
+exports.__intern = { vertretungVorschlag, vertretungText, gehirnBildSystem, gehirnBildErgebnis, GEHIRN_BILD_AKTIONEN, GEHIRN_BILD_PERSON, gehirnKlareFrage, stempelErinnerungen, stempelErinnernMail, stempelErinnernFirma, formiTagText, formiSchichtendeText, formiMaterialNeu, formiFristVorbei, formiSchichtEndeIn, abschlussZeilenPruefen, monateVor, eigeneAbschlussZeile, eigeneRegel, antragUhrPruefen, ANTRAG_TAGE_MAX, erlaubteSchritte, schrittWaehlen, tagesStand, gehirnErlaubt, gehirnWissenPruefen, gehirnVonId, gehirnAuftrag, gehirnBewertungPruefen, gehirnVerlaufText, gehirnAktionSystem, formiCodeLesen, formiMailText, formiCodeHash, formiGleich, FORMI_MAIL_RE, gehirnMehrfach, gehirnErinnerungPruefen, gehirnStichpunkteText, gehirnAnleitungText, gehirnAnleitungThema, GEHIRN_FIRMEN, GEHIRN_TEXT_MAX,
                      gehirnVorschlagPruefen, gehirnBefehlPruefen, gehirnWeg, gehirnKontextText, lageberichtOhneKi,
                      geminiSperreAufheben: () => { _geminiAusBis = 0; }, geminiGesperrt: () => Date.now() < _geminiAusBis, geminiFehlerText, GEMINI_MODELLE, geminiJson, kiJson,
                      authMailSpurenWeg, authMailLink, authMailText, authMailDocId, AUTH_MAIL_PRO_TAG, startPasswort, START_PW_ZEICHEN, mailWillHaben, kontenImStudio, collectMonthly, monatsText, berichtHtml,

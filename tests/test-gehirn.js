@@ -373,7 +373,10 @@ const verlaufText = (p) => p.evaluate(() => document.getElementById('gehirnVerla
   {
     const p = await oeffne(b, 1440, 900);
     await aufSeite(p);
-    pruefe('zwei Beispiele, die etwas tun', (await p.$$('#gehirnChips [data-gbefehl]')).length === 2);
+    /* Runde 312 („das man das direkt in formi machen kann … super leicht
+       und simpel"): dritter Befehl „Formi etwas beibringen". */
+    const befehle = await p.$$eval('#gehirnChips [data-gbefehl]', l => l.map(x => x.getAttribute('data-gbefehl')));
+    pruefe('drei Beispiele, die etwas tun — eines davon „Formi etwas beibringen"', befehle.length === 3 && befehle.includes('Formi etwas beibringen'), JSON.stringify(befehle));
     // Öffnen: sofort, ohne Knopf
     await antwort(p, { gehirnAktion: { data: { vorschlag: { typ: 'navigation', ziel: 'putzplan', zielName: 'Putzplan', studioKey: '', studioName: '' } } } });
     /* Seit 20.10.2026 ein Mini-Fenster im Gespräch statt Seitenwechsel —

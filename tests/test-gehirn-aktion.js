@@ -165,6 +165,13 @@ console.log('── Erinnerung, Tausch, Stichpunkte (20.10.2026) ──');
   const ST = __intern.gehirnStichpunkteText;
   pruefe('Stichpunkte: jede Zeile mit •, Spiegelstriche weg, höchstens 8', ST('- Klo putzen\n* Handtücher fehlen\n\n• Lea kommt später') === '• Klo putzen\n• Handtücher fehlen\n• Lea kommt später' && ST(Array(12).fill('a').join('\n')).split('\n').length === 8);
   pruefe('Stichpunkte: leer → leer', ST('') === '' && ST(null) === '');
+  /* Runde 312: Formi beibringen — gesprochene Erklärung → Schritte. */
+  const AN = __intern.gehirnAnleitungText, AT = __intern.gehirnAnleitungThema;
+  pruefe('Anleitung: Schritte nummeriert, alte Nummern und Striche weg, „Wichtig:" ohne Nummer',
+    AN('- Karte auflegen\n2) Programm wählen\nWichtig: Strom aus\n• Speichern') === '1. Karte auflegen\n2. Programm wählen\nWichtig: Strom aus\n3. Speichern');
+  pruefe('Anleitung: höchstens 18 Zeilen, je 220 Zeichen, zusammen 4000', AN(Array(30).fill('x'.repeat(400)).join('\n')).split('\n').length === 18 && AN(Array(30).fill('x'.repeat(400)).join('\n')).length <= 4000 && AN('y'.repeat(500)).length === 3 + 220);
+  pruefe('Anleitung: leer → leer (dann bleibt der Text, wie er ist)', AN('') === '' && AN(null) === '');
+  pruefe('Anleitung: Thema einzeilig, ohne Anführungszeichen, höchstens 80', AT('„Chipkarte\nprogrammieren“') === 'Chipkarte programmieren' && AT('z'.repeat(200)).length === 80 && AT(undefined) === '');
 }
 console.log('── Formi lernt: Leitung gibt frei (Runde 183, 22.10.2026) ──');
 {

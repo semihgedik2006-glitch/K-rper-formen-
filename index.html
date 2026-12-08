@@ -11,7 +11,7 @@
 <!-- Zweite Reihe hinter der Maskierung: selbst wenn irgendwo ein esc()
      fehlt, führt der Browser nichts aus, was nicht hier steht.
      Erzeugt und geprüft von tools/csp.js, siehe tests/test-csp.js. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com 'sha256-3/IpHaDjsj4BcBnsaoyfSembUm5t7/Mm72Rfj04iess=' 'sha256-r6QiXTPqBZlRmiXpoeoU4SfESCYjXKT1UEAa1lb8Y/0=' 'sha256-e1z6a0KhNUCnP38cD1mQ2G/gGPaCUDrDHFw6N7KMjFw='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; media-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; worker-src 'self'; manifest-src 'self'; frame-src https://formenchat.firebaseapp.com/__/auth/iframe https://formenchat-probe.firebaseapp.com/__/auth/iframe; object-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com https://apis.google.com 'sha256-3/IpHaDjsj4BcBnsaoyfSembUm5t7/Mm72Rfj04iess=' 'sha256-r6QiXTPqBZlRmiXpoeoU4SfESCYjXKT1UEAa1lb8Y/0=' 'sha256-da2Ib3EzdOeuBbIXXEKRE6FXJhJ4auzb7oqtME4PZoQ='; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; media-src 'self' data: blob: https://firebasestorage.googleapis.com; connect-src 'self' https://*.googleapis.com https://*.cloudfunctions.net https://*.firebaseio.com wss://*.firebaseio.com https://*.firebasedatabase.app wss://*.firebasedatabase.app; worker-src 'self'; manifest-src 'self'; frame-src https://formenchat.firebaseapp.com/__/auth/iframe https://formenchat-probe.firebaseapp.com/__/auth/iframe; object-src 'none'; base-uri 'none'; form-action 'none'" />
 <!-- Kein Caching der HTML-Datei: damit Updates auf dem Handy sofort ankommen -->
 <meta http-equiv="Cache-Control" content="max-age=0, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
@@ -7845,6 +7845,12 @@ body.jv-offen{overflow:hidden}
 .gv-chip{font-size:var(--t-xs);background:var(--bg-3);border-radius:var(--r-pille);padding:var(--s4) var(--s10);color:var(--text-2)}
 .gv-knoepfe{display:flex;flex-wrap:wrap;gap:var(--s8)}
 .gv-knoepfe .btn{flex:1 1 160px;min-height:44px}
+/* Formi beibringen (Runde 312): zwei Felder, gross genug zum Diktieren. */
+.gw-feld{display:flex;flex-direction:column;gap:var(--s4);margin:0}
+.gw-feld>span{font-size:var(--t-xs);font-weight:600;color:var(--text-2)}
+.gw-feld .inp{width:100%;min-height:44px}
+.gw-text{min-height:120px;resize:vertical;line-height:var(--lh-normal, 1.5)}
+.gw-hinweis{margin:0}
 /* Angelegt: ein Haken zeichnet sich einmal (stroke-dashoffset), die
    Karte bekommt den Status-Rand. Grün heisst hier etwas: „ist gespeichert". */
 .gv-karte.gv-fertig{border-color:var(--ok-tx)}
@@ -24197,6 +24203,11 @@ function renderAlles(){
    Datenbank, und am Empfangstablet ist „neu" für den Nächsten ohnehin
    genauso neu. */
 var NEUIGKEITEN = [
+  { id:'2026-12-08-formi-beibringen', datum:'08.12.2026', art:'neu', titel:'Formi etwas beibringen – einfach sagen', wo:'gehirn', punkte:[
+    'Zu Formi „Merk dir …" sagen oder schreiben, oder auf „Formi etwas beibringen" tippen.',
+    '„Erzählen": frei sprechen, bis du „Fertig" drückst. „In Schritte ordnen" macht daraus eine saubere Anleitung.',
+    'Leitung: Formi weiss es nach der Freigabe durch eine zweite Person. Team: geht als Vorschlag an die Leitung.'
+  ]},
   { id:'2026-12-02-adresse', datum:'02.12.2026', art:'fix', titel:'Alte Adresse leitet zur App weiter', wo:'home', punkte:[
     'Wer StudioChat über die alte github.io-Adresse öffnet, landet automatisch auf formenchat.web.app.',
     'Behoben: Anmelden scheiterte dort mit „requests-from-referer … are blocked“.'
@@ -31133,7 +31144,8 @@ var GEHIRN_BEISPIELE = [
    sieht, dass es das gibt (19.10.2026: „die ganze app steuern"). */
 var GEHIRN_BEFEHLE = [
   'Was ist heute in meinem Studio offen?',
-  'Wer hat heute Dienst?'
+  'Wer hat heute Dienst?',
+  'Formi etwas beibringen'
 ];
 /* Wohin in der App? Aus den Wörtern der FRAGE, nicht der Antwort —
    sonst hängt unter jeder Antwort, die „Aufgabe" erwähnt, ein Knopf.
@@ -31227,10 +31239,10 @@ function gehirnRein(obj, feld){
   if(alt>GEHIRN_REIN_MS) return { k:'', s:'' };
   return { k:' rein', s:' style="--rein:'+(-alt)+'ms"' };
 }
-var JV_VORSCHLAEGE=['Wer hat heute Dienst?','Was ist heute offen?','Öffne den Putzplan','Wie wasche ich die Westen?'];
+var JV_VORSCHLAEGE=['Wer hat heute Dienst?','Was ist heute offen?','Formi etwas beibringen','Wie wasche ich die Westen?'];
 /* Runde 233: jede Karte mit Zeichen und der Farbe ihres Bereichs
    (dieselben wie in den Mini-Fenstern, nie Rot/Grün/Bernstein). */
-var JV_VORSCHLAG_ART={ 'Wer hat heute Dienst?':'team', 'Was ist heute offen?':'todos', 'Öffne den Putzplan':'putzplan', 'Wie wasche ich die Westen?':'wissen' };
+var JV_VORSCHLAG_ART={ 'Wer hat heute Dienst?':'team', 'Was ist heute offen?':'todos', 'Formi etwas beibringen':'gehirn', 'Wie wasche ich die Westen?':'wissen' };
 /* ── Lage: Morgen-Briefing und „Heute im Studio" (20.10.2026) ────────
    Gerechnet im Gerät aus dem, was die App ohnehin geladen hat; nur
    Dienst und defekte Geräte werden gelesen (höchstens 6 Studios, alle
@@ -31330,10 +31342,14 @@ function gehirnZeichnenIn(box, tippen){
   /* Ein Textfeld im Verlauf (Tagesabschluss) behält beim Neuzeichnen
      Fokus und Cursor — sonst flöge man beim Tippen heraus, sobald etwas
      anderes (z. B. das Ende eines Countdowns) neu zeichnet. */
-  var fokus=document.activeElement, fokusFeld=fokus && box.contains(fokus) && fokus.getAttribute && fokus.getAttribute('data-gabtext'), fa=0, fe=0;
+  var fokus=document.activeElement, fa=0, fe=0, fokusAttr=null, fokusFeld=null;
+  if(fokus && box.contains(fokus) && fokus.getAttribute){
+    fokusAttr = fokus.getAttribute('data-gabtext')!=null ? 'data-gabtext' : (fokus.getAttribute('data-gwfeld')!=null ? 'data-gwfeld' : null);
+    fokusFeld = fokusAttr ? fokus.getAttribute(fokusAttr) : null;
+  }
   if(fokusFeld){ try{ fa=fokus.selectionStart; fe=fokus.selectionEnd; }catch(e){} }
   gehirnZeichnenInRoh(box, tippen);
-  if(fokusFeld){ var neu=box.querySelector('[data-gabtext="'+fokusFeld+'"]'); if(neu && neu.focus){ neu.focus(); try{ neu.setSelectionRange(fa, fe); }catch(e){} } }
+  if(fokusFeld){ var neu=box.querySelector('['+fokusAttr+'="'+fokusFeld+'"]'); if(neu && neu.focus){ neu.focus(); try{ neu.setSelectionRange(fa, fe); }catch(e){} } }
 }
 function gehirnZeichnenInRoh(box, tippen){
   if(box.id==='jarvisVerlauf' && !_gVerlauf.length){
@@ -31449,6 +31465,11 @@ function gehirnZeichnenInRoh(box, tippen){
   box.querySelectorAll('[data-gabschl]').forEach(function(b){ var t=b.getAttribute('data-gabschl').split('|'); b.addEventListener('click', function(){ gehirnAbschluss(+t[0], t[1], b); }); });
   box.querySelectorAll('[data-gabtext]').forEach(function(f){ f.addEventListener('input', function(){ var v=_gVerlauf[+f.getAttribute('data-gabtext')]; if(v && v.abschluss) v.abschluss.text=f.value; }); });
   box.querySelectorAll('[data-gstich]').forEach(function(b){ b.addEventListener('click', function(){ gehirnStichpunkte(+b.getAttribute('data-gstich'), b); }); });
+  box.querySelectorAll('[data-gwfeld]').forEach(function(f){ f.addEventListener('input', function(){
+    var x=f.getAttribute('data-gwfeld').split('|'), v=_gVerlauf[+x[0]]; if(v && v.vorschlag && v.vorschlag.typ==='wissen') v.vorschlag[x[1]]=f.value;
+  }); });
+  box.querySelectorAll('[data-gwmic]').forEach(function(b){ b.addEventListener('click', function(){ formiDiktat(+b.getAttribute('data-gwmic')); }); });
+  box.querySelectorAll('[data-gwordnen]').forEach(function(b){ b.addEventListener('click', function(){ gehirnWissenOrdnen(+b.getAttribute('data-gwordnen'), b); }); });
   box.querySelectorAll('[data-grf]').forEach(function(b){
     b.addEventListener('click', function(){
       if(_gLaeuft) return;
@@ -31572,6 +31593,18 @@ function gehirnSenden(art, feldId){
   }
   gehirnZeichnen();
   gehirnNachUnten();
+  /* Runde 312: „Merk dir …" / „Formi etwas beibringen" — ohne KI, auch
+     lange Sätze (der Schnellweg nimmt nur bis 160 Zeichen). */
+  if(art==='auto' && !v.normal){
+    var wi=formiWissenErkennen(text);
+    if(wi){
+      v.art='aktion'; v.vorschlag=wi; v.schnell=true; v.laeuft=false; _gLaeuft=false;
+      gehirnSchritt(v, 'Erkannt: Formi beibringen', true);
+      if(gehirnSichtbar()){ gehirnZeichnen(); gehirnNachUnten(); }
+      gehirnVerlaufSichern();
+      return;
+    }
+  }
   /* Runde 289: geht es um das Aussehen der App, schlägt Formi sofort
      Möglichkeiten vor – ohne KI. „Doch normal fragen" schickt den Satz
      danach wie bisher los. */
@@ -31824,6 +31857,7 @@ function gehirnVorschlagHTML(v, i){
   if(s.typ==='abfrage') return gehirnAbfrageHTML(v);
   if(s.typ==='abwesenheit' || s.typ==='uebergabe') return gehirnEintragHTML(v, i);
   if(s.typ==='idee') return gehirnIdeeHTML(v, i);
+  if(s.typ==='wissen') return gehirnWissenHTML(v, i);
   if(s.typ==='abhaken') return gehirnAbhakenHTML(v, i);
   if(s.typ==='defekt') return gehirnDefektHTML(v, i);
   if(s.typ==='material') return gehirnMaterialHTML(v, i);
@@ -31868,6 +31902,7 @@ function gehirnJetztAnlegen(i, btn){
   var s=v.vorschlag;
   if(s.typ==='abwesenheit' || s.typ==='uebergabe') return gehirnEintragen(v, btn);
   if(s.typ==='idee') return gehirnIdeeSenden(v, btn);
+  if(s.typ==='wissen') return gehirnWissenSenden(v, btn);
   if(s.typ==='defekt') return gehirnDefektMelden(v, btn);
   if(s.typ==='material') return gehirnMaterialMelden(v, btn);
   if(s.typ==='probe') return gehirnProbeEintragen(v, btn);
@@ -35694,6 +35729,136 @@ function gehirnIdeeSenden(v, btn){
       .catch(function(e){ toast(errMsg(e), true); });
   });
 }
+/* ── Formi beibringen (Runde 312, 8.12.2026) ─────────────────────────
+   Aus dem Betrieb: „kannst du dafür sorgen das man das direkt in formi
+   machen kann oder mit formi im chat und das es auch per sprachnachricht
+   funktioniert … super leicht und simpel". Anlass: Thomas wollte Formi
+   erklären, wie man eine Chipkarte programmiert.
+   – „Merk dir …", „Lerne …", „Ich erklär dir …", „Formi etwas beibringen"
+     → eine Karte mit Thema und Text, beides änderbar.
+   – „Erzählen": frei sprechen, bis man „Fertig" drückt (die Erkennung
+     des Browsers startet nach Pausen neu, höchstens 10 Minuten).
+   – „In Schritte ordnen": die KI macht aus dem Gesprochenen nummerierte
+     Schritte (gehirnUmformen, art 'anleitung').
+   – Leitung: geht in „Formi lernt" (gehirnWissen → vorschlagen); frei
+     gibt es jemand anderes aus der Leitung, wie bisher (vier Augen).
+     Mitarbeiter: geht als Idee an die Leitung. */
+var FORMI_WISSEN_AUSLOESER = /^(?:(?:hey|hallo|hi)\s+)?(?:formi\s*[,:!]?\s*)?(?:bitte\s+)?(?:merk(?:e|['’]s)?\s+(?:dir|dich)|lern(?:e|en)?(?![\wäöüß])|(?:ich\s+)?bring(?:e)?\s+dir\s+(?:(?:etwas|was)\s+)?bei|(?:ich\s+)?(?:erkl[äa]r|erklaer)(?:e)?\s+dir|neues\s+wissen|wissen\s*:|speicher(?:e|n)?\s+(?:das\s+|dir\s+)?(?:als\s+wissen|ab))\s*/i;
+var FORMI_WISSEN_IRGENDWO = /^.{0,40}?\b(?:(?:etwas|was)\s+)?beibringen\b\s*/i;
+function formiWissenErkennen(text){
+  var roh=String(text||'').trim(); if(!roh) return null;
+  var m=FORMI_WISSEN_AUSLOESER.exec(roh) || FORMI_WISSEN_IRGENDWO.exec(roh);
+  if(!m) return null;
+  var rest=roh.slice(m[0].length).replace(/^[\s:,;.\-–—!]+/, '').replace(/^(?:bitte\s+)?(?:folgendes|das hier|dass|das)\b[\s:,]*/i, '').trim();
+  /* Thema: der erste Satz (höchstens 80 Zeichen, am Wort gekürzt). */
+  var erster=(/^[^.!?:\n]+/.exec(rest)||[''])[0].trim();
+  var thema=erster.length>80 ? erster.slice(0, 80).replace(/\s+\S*$/, '')+' …' : erster;
+  if(thema) thema=thema.charAt(0).toUpperCase()+thema.slice(1);
+  /* „Merk dir, wie man eine Chipkarte programmiert" ist nur das Thema —
+     die Erklärung kommt danach (tippen oder erzählen). */
+  var nurThema = /^wie\b/i.test(rest) && rest.replace(/[.!?:\s]+$/, '')===erster;
+  return { typ:'wissen', thema:thema, text: nurThema ? '' : rest.slice(0, 5000) };
+}
+var _gwDiktat=null;
+function formiDiktatAn(i){ return !!(_gwDiktat && _gwDiktat.i===i); }
+function formiDiktat(i){
+  if(_gwDiktat){ var alt=_gwDiktat; alt.aus=true; try{ alt.r && alt.r.stop(); }catch(e){} if(alt.i===i) return; }
+  var SR=window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('Sprechen geht hier nicht — nimm das Mikrofon auf der Tastatur.', true); return; }
+  var v=_gVerlauf[i], s=v && v.vorschlag; if(!s || s.typ!=='wissen' || v.angelegt) return;
+  if(_gHoert) gehirnHoerenStop();
+  var d={ i:i, basis:String(s.text||'').trim(), r:null, ab:Date.now(), aus:false };
+  function knopf(an){
+    document.querySelectorAll('[data-gwmic="'+i+'"]').forEach(function(b){
+      b.classList.toggle('hoert', an); b.setAttribute('aria-pressed', an ? 'true' : 'false');
+      var l=b.querySelector('.gw-mic-text'); if(l) l.textContent=an ? 'Fertig' : 'Erzählen';
+    });
+  }
+  function start(){
+    var r; try{ r=new SR(); }catch(e){ toast('Sprechen geht hier nicht — nimm das Mikrofon auf der Tastatur.', true); d.aus=true; ende(); return; }
+    r.lang='de-DE'; r.interimResults=true; r.continuous=true;
+    r.onresult=function(ev){
+      var t=''; for(var k=0;k<ev.results.length;k++) t+=ev.results[k][0].transcript;
+      s.text=((d.basis ? d.basis+' ' : '')+t.trim()).slice(0, 5000);
+      document.querySelectorAll('[data-gwfeld="'+i+'|text"]').forEach(function(f){ f.value=s.text; });
+    };
+    r.onerror=function(ev){ if(ev && (ev.error==='not-allowed' || ev.error==='service-not-allowed')){ d.aus=true; toast('Bitte das Mikrofon für die App erlauben.', true); } };
+    r.onend=function(){
+      d.basis=String(s.text||'').trim();
+      if(!d.aus && _gwDiktat===d && Date.now()-d.ab<10*60000) return start();
+      ende();
+    };
+    d.r=r;
+    try{ r.start(); }catch(e){ d.aus=true; ende(); }
+  }
+  function ende(){
+    if(_gwDiktat===d) _gwDiktat=null;
+    knopf(false); gehirnVerlaufSichern();
+  }
+  _gwDiktat=d; knopf(true); tick(6); start();
+}
+function gehirnWissenHTML(v, i){
+  var s=v.vorschlag, leitung=canManage();
+  var klasse='gv-karte gw-karte'+(v.gezeigt ? '' : ' gv-neu')+(v.angelegt ? ' gv-fertig' : '')+(v.jetzt ? ' gv-jetzt' : '');
+  if(v.angelegt){
+    return '<p class="ga-text">Erledigt:</p><div class="'+klasse+'">'+
+      '<div style="--gv-i:0" class="gv-kopf"><span class="gv-art">Formi beibringen</span></div>'+
+      '<div style="--gv-i:1" class="gv-titel">'+esc(s.thema||'')+'</div>'+
+      '<div style="--gv-i:2" class="gv-erfolg" role="status"><svg class="gv-haken" viewBox="0 0 28 28" aria-hidden="true"><circle cx="14" cy="14" r="12"/>'+
+      '<path d="M8 14.5l4 4 8-9"/></svg><span>'+esc(v.angelegt)+'</span></div></div>';
+  }
+  var SR=!!(window.SpeechRecognition || window.webkitSpeechRecognition), an=formiDiktatAn(i), leer=!String(s.text||'').trim();
+  return '<p class="ga-text">'+(leer
+      ? 'Gern! Erklär mir, wie es geht — tippen'+(SR ? ' oder auf „Erzählen" drücken und einfach reden' : '')+'.'
+      : 'Das merke ich mir — schau kurz, ob es stimmt:')+'</p>'+
+    '<div class="'+klasse+'">'+
+    '<div style="--gv-i:0" class="gv-kopf"><span class="gv-art">Formi beibringen</span></div>'+
+    '<label style="--gv-i:1" class="gw-feld"><span>Worum geht es?</span>'+
+      '<input class="inp" data-gwfeld="'+i+'|thema" maxlength="300" autocomplete="off" placeholder="z. B. Chipkarte programmieren" value="'+esc(s.thema||'')+'"></label>'+
+    '<label style="--gv-i:2" class="gw-feld"><span>So geht es</span>'+
+      '<textarea class="inp gw-text" data-gwfeld="'+i+'|text" maxlength="5000" rows="5" placeholder="Schritt für Schritt, so wie du es einer neuen Kollegin erklärst …">'+esc(s.text||'')+'</textarea></label>'+
+    '<div style="--gv-i:3" class="gv-knoepfe">'+
+      (SR ? '<button type="button" class="btn btn-ghost btn-sm gehirn-mic gw-mic'+(an ? ' hoert' : '')+'" data-gwmic="'+i+'" aria-pressed="'+(an ? 'true' : 'false')+'">'+ikon('mikrofon')+'<span class="gw-mic-text">'+(an ? 'Fertig' : 'Erzählen')+'</span></button>' : '')+
+      '<button type="button" class="btn btn-ghost btn-sm" data-gwordnen="'+i+'">In Schritte ordnen</button>'+
+      '<button type="button" class="btn btn-primary btn-sm" data-ganlegen="'+i+'">'+(leitung ? 'Formi beibringen' : 'An die Leitung schicken')+'</button>'+
+    '</div>'+
+    '<p style="--gv-i:4" class="hint gw-hinweis">'+(leitung
+      ? 'Formi weiss es, sobald jemand anderes aus der Leitung es freigibt (Formi → „Formi lernt").'
+      : 'Die Leitung schaut kurz drüber, dann weiss Formi es.')+' Bitte keine Kundennamen und keine Gesundheitsdaten.</p>'+
+    '</div>';
+}
+function gehirnWissenOrdnen(i, btn){
+  var v=_gVerlauf[i], s=v && v.vorschlag; if(!s || s.typ!=='wissen' || v.angelegt) return;
+  if(formiDiktatAn(i)) formiDiktat(i);
+  if(String(s.text||'').trim().length<20){ toast('Erst ein paar Sätze schreiben oder erzählen.', true); return; }
+  withBusy(btn, function(){
+    return firebase.app().functions(KONFIG.region).httpsCallable('gehirnUmformen')({ art:'anleitung', text:s.text, thema:s.thema||'' }).then(function(r){
+      var d=(r && r.data) || {};
+      if(d.text){ s.text=d.text; if(d.thema && !String(s.thema||'').trim()) s.thema=d.thema; gehirnZeichnen(); gehirnVerlaufSichern(); }
+    }).catch(function(e){ toast(errMsg(e), true); });
+  });
+}
+function gehirnWissenSenden(v, btn){
+  var s=v.vorschlag, i=_gVerlauf.indexOf(v);
+  if(i>=0 && formiDiktatAn(i)) formiDiktat(i);
+  var thema=String(s.thema||'').trim(), text=String(s.text||'').trim();
+  if(thema.length<3){ toast('Bitte oben kurz sagen, worum es geht.', true); return; }
+  if(text.length<10){ toast('Bitte noch erklären, wie es geht — ein paar Sätze reichen.', true); return; }
+  withBusy(btn, function(){
+    var weg = canManage()
+      ? gehirnLernt('vorschlagen', { thema:thema, inhalt:text }).then(function(r){
+          return r && r.neu===false ? 'Das weiss ich schon — danke!' : 'Danke! Sobald jemand anderes aus der Leitung es freigibt, weiss ich es.';
+        })
+      : firebase.app().functions(KONFIG.region).httpsCallable('gehirnFrage')({ art:'idee', text:('Wissen für Formi – '+thema+':\n'+text).slice(0, 2000) })
+          .then(function(){ return 'Danke! Die Leitung schaut kurz drüber, dann weiss ich es.'; });
+    return weg.then(function(meldung){
+      v.angelegt=meldung; v.jetzt=!gehirnWenigBewegung(); tick(12);
+      if(typeof formiFuehlt==='function') setTimeout(function(){ formiFuehlt('freut'); }, 300);
+      gehirnZeichnen(); gehirnVerlaufSichern();
+      if(canManage() && typeof gehirnLerntLaden==='function' && $('gehirnLernt')){ _gLernt=null; gehirnLerntLaden(); }
+    }).catch(function(e){ toast(errMsg(e), true); });
+  });
+}
 /* Wörter vergleichen statt Zeichenketten: „Westen waschen" findet
    „EMS-Westen waschen (Schonprogramm)". Treffer = Anteil der Wörter
    aus dem Satz, die im Eintrag vorkommen. */
@@ -36060,7 +36225,7 @@ function gehirnSchritteHTML(v, laeuft){
   }).join('')+'</ol>';
 }
 var GEHIRN_ARTNAMEN={ mail:'Mail schreiben', erinnerung:'Erinnerung', suche:'Suche', abschluss:'Tagesabschluss', tausch:'Schicht abgeben', rueckfrage:'Rückfrage', navigation:'Fenster öffnen', abfrage:'nachschauen', abwesenheit:'Abwesenheit eintragen', uebergabe:'Übergabe schreiben',
-  abhaken:'abhaken', zeigwie:'Zeig mir wie', defekt:'Defekt melden', aufgabe:'Aufgabe anlegen', ankuendigung:'Ankündigung', idee:'Idee an die Leitung', frage:'Frage' };
+  abhaken:'abhaken', zeigwie:'Zeig mir wie', wissen:'Formi beibringen', defekt:'Defekt melden', aufgabe:'Aufgabe anlegen', ankuendigung:'Ankündigung', idee:'Idee an die Leitung', frage:'Frage' };
 function gehirnArtName(s){ return GEHIRN_ARTNAMEN[(s&&s.typ)||''] || 'Auftrag'; }
 function gehirnSichtbar(){ return currentView==='gehirn' || jarvisOffen(); }
 
@@ -37242,7 +37407,8 @@ function gehirnLerntZeichnen(laedt){
       '<div class="gl-knoepfe"><button type="button" class="btn btn-primary btn-sm" data-glneu="senden"'+(_gLerntLaeuft ? ' disabled' : '')+'>Vorschlagen</button>'+
       '<button type="button" class="btn btn-ghost btn-sm" data-glneu="zu">Abbrechen</button></div>'+
       '<p class="hint" style="margin:0">Wird erst Wissen, wenn jemand anderes aus der Leitung es freigibt.</p></div>'
-    : '<button type="button" class="btn btn-ghost btn-sm gl-breit" data-glneu="auf">Wissen vorschlagen</button>';
+    : '<button type="button" class="btn btn-ghost btn-sm gl-breit" data-glneu="auf">Wissen vorschlagen</button>'+
+      '<p class="hint" style="margin:var(--s4) 0 0">Oder einfach Formi sagen: „Merk dir …" — auch gesprochen.</p>';
   karte.innerHTML=kopf+inhalt+form;
   if($('glNeuThema')) $('glNeuThema').value=merkT;
   if($('glNeuText')) $('glNeuText').value=merkX;
