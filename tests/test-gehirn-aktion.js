@@ -190,6 +190,26 @@ console.log('── Formi lernt: Leitung gibt frei (Runde 183, 22.10.2026) ─�
   pruefe('Sammelfreigabe ohne echte Quelle → nichts', WP({ art: 'entscheiden', quelle: ' a ' }) === null && WP({ art: 'entscheiden', quelle: 5 }) === null);
   pruefe('Kennung für vier Augen: stabil, nicht die uid', VI('abc') === VI('abc') && VI('abc') !== VI('abd') && !VI('abc').includes('abc') && VI('abc').length === 24);
 }
+console.log('── Formi liest Dokumente (Runde 313, 8.12.2026) ──');
+{
+  const WP = __intern.gehirnWissenPruefen, DE = __intern.gehirnDokumentErgebnis, DS = __intern.gehirnDokumentSystem, RE = __intern.GEHIRN_DOK_RE;
+  const viele = WP({ art: 'vorschlagen', quelle: 'Chipkarten „Handbuch“.pdf', eintraege: [
+    { thema: 'Chipkarte programmieren', inhalt: '1. Karte auflegen\n2. Programm wählen', kategorie: 'Training & EMS' },
+    { thema: 'ab', inhalt: 'zu kurzes Thema wird verworfen' },
+    { thema: 'Karte löschen', inhalt: 'kurz' },
+    { thema: 'Akku laden', inhalt: 'Das Lesegerät über Nacht laden.', kategorie: 'Erfunden' }] });
+  pruefe('Dokument: nur gültige Einträge, Kategorie geprüft', viele && viele.body.eintraege.length === 2 && viele.body.eintraege[1].kategorie === 'Sonstiges', JSON.stringify(viele));
+  pruefe('Dokument: Quelle „Dokument „Name““ ohne eigene Anführungszeichen — für die Sammelfreigabe', viele && viele.body.quelle === 'Dokument „Chipkarten Handbuch .pdf“', viele && viele.body.quelle);
+  pruefe('Dokument: höchstens 25 Einträge', WP({ art: 'vorschlagen', quelle: 'Liste', eintraege: Array(40).fill({ thema: 'Thema', inhalt: 'Inhalt lang genug' }) }).body.eintraege.length === 25);
+  pruefe('Dokument ohne gültigen Eintrag oder ohne Namen → nichts', WP({ art: 'vorschlagen', quelle: 'Liste', eintraege: [{ thema: 'x', inhalt: 'y' }] }) === null && WP({ art: 'vorschlagen', quelle: ' ', eintraege: [{ thema: 'Thema', inhalt: 'Inhalt lang genug' }] }) === null);
+  pruefe('einzelner Vorschlag bleibt wie bisher (Quelle Studioleitung)', WP({ art: 'vorschlagen', thema: 'Handtücher', inhalt: 'Liegen im Schrank links.' }).body.quelle === 'Studioleitung (App)');
+  const er = DE({ titel: '  Chipkarten  ', eintraege: [{ thema: 'Karte  programmieren', inhalt: 'Schritt eins und zwei.' }, { thema: 'karte programmieren', inhalt: 'Doppelt, fällt weg.' }, null, { thema: 'Leer' }] });
+  pruefe('KI-Ergebnis: Leerzeichen geglättet, doppelte Themen und Leeres weg', er.titel === 'Chipkarten' && er.eintraege.length === 1 && er.eintraege[0].thema === 'Karte programmieren', JSON.stringify(er));
+  pruefe('KI-Ergebnis: Unsinn → leere Liste', DE(null).eintraege.length === 0 && DE({ eintraege: 'x' }).eintraege.length === 0);
+  pruefe('KI-Ergebnis: höchstens 25, Inhalt höchstens 3000', DE({ eintraege: Array.from({ length: 40 }, (_, i) => ({ thema: 'Thema ' + i, inhalt: 'z'.repeat(5000) })) }).eintraege.length === 25 && DE({ eintraege: [{ thema: 'Thema', inhalt: 'z'.repeat(5000) }] }).eintraege[0].inhalt.length === 3000);
+  pruefe('Auftrag an die KI: nichts erfinden, keine Kundennamen, nur JSON, Name drin', /nichts erfinden/.test(DS('A.pdf')) && /Keine Kundennamen/.test(DS('A.pdf')) && /NUR mit JSON/.test(DS('A.pdf')) && /„A\.pdf“/.test(DS('A.pdf')));
+  pruefe('Dateiformat: PDF und Bilder ja — Word, HTML, Skript nein', RE.test('data:application/pdf;base64,QUJD') && RE.test('data:image/png;base64,QUJD') && !RE.test('data:application/msword;base64,QUJD') && !RE.test('data:text/html;base64,QUJD') && !RE.test('data:application/pdf;base64,QU JD'));
+}
 console.log('── Lage aus der App (Runde 217) ──');
 {
   const GA = __intern.gehirnAuftrag;

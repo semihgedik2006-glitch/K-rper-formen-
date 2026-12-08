@@ -26329,3 +26329,64 @@ für die Begrenzung im Server dazu.
 
 **Nicht testbar hier:** die echte Spracherkennung am iPhone, die echte KI
 beim Ordnen und die echte Freigabe im Leitstand.
+
+## Runde 313 — Formi liest Dokumente (8.12.2026)
+
+**Anlass:** „kann thomas auch dokumente hochladen dass formi das direkt
+einlesen kann und daraus lernen kann" — direkt nach Runde 312.
+
+**Gebaut:**
+- **Einstiege (nur Leitung):** der Satz „Lies ein Dokument ein" bzw.
+  „Dokument einlesen" im Gespräch (ohne KI erkannt), der Knopf
+  „Dokument einlesen" in „Formi lernt" und „Steht es in einem Dokument?
+  Einlesen" in der Karte „Formi beibringen".
+- **Lesen:** Word (.docx) und Text liest das Gerät selbst. Für .docx gibt
+  es einen kleinen ZIP-Leser: Er nimmt nur `word/document.xml`, entpackt
+  mit `DecompressionStream('deflate-raw')` des Browsers und kommt ohne
+  fremdes Skript aus. PDF (höchstens 7 MB) und Fotos (auf 2000 px
+  verkleinert) gehen als data-URL an das neue Callable `gehirnDokument`.
+- **`gehirnDokument`** (nur Chef und Leiter, 40 je Betrieb und Tag): Text
+  geht über `kiJson` (Gemini, sonst Worker), eine Datei geht über
+  `geminiJson` mit inlineData. Die KI gibt Einträge zurück, je einer
+  beantwortet eine Frage. Der Server begrenzt sie (`gehirnDokumentErgebnis`:
+  höchstens 25, Thema 120 und Inhalt 3000 Zeichen, doppelte Themen fallen
+  weg). **Gespeichert wird nichts**, auch die Datei nicht.
+- **Prüfen und abschicken:** Die Karte zeigt die Einträge mit Häkchen
+  (Zeile ≥ 44 px), jeder lässt sich unter „Ansehen / ändern" bearbeiten.
+  „N Einträge Formi beibringen" schickt sie gesammelt über
+  `gehirnWissen` → `vorschlagen` mit `eintraege` und
+  `quelle: 'Dokument „Name"'`.
+
+**Warum so:**
+- **Vier Augen bleiben, aber ohne 25 Klicks.** Weil alle Einträge dieselbe
+  Quelle tragen, greift die vorhandene Sammelfreigabe („Alle N aus …
+  übernehmen"). Die zweite Person braucht einen Doppeltipp, nicht 25.
+- **Word im Gerät statt auf dem Server:** Der Ersatzweg (Worker) kann keine
+  Dateien lesen, Text aber schon. So geht Word auch dann, wenn Gemini
+  gesperrt ist. Für PDF und Fotos sagt die Karte in dem Fall offen:
+  „Als Word-Datei (.docx) oder Text geht es."
+- **Nur Leitung:** Wissen nimmt der Server ohnehin nur von der Leitung an.
+  Für das Team würde ein Dokument zu einer langen Idee, die niemand liest.
+- **Keine Ablage der Datei:** Ein Handbuch kann Kundendaten enthalten. Was
+  hängen bleibt, sind nur die geprüften Einträge.
+
+**Tests:** `tests/test-formi-dokument.js` (45 Zusicherungen) baut eine
+echte .docx im Test (ZIP mit deflate) und prüft:
+- dass das Gerät den Text liest und keine Datei schickt;
+- PDF als data-URL;
+- Abwählen, Ändern und Abschicken mit Quelle;
+- die Meldungen bei „nichts gefunden", bei einem Fehler und bei fast
+  leerem Text;
+- Gegenproben (Fragen nach einem PDF, „Merk dir …");
+- dass Mitarbeiter den Weg nicht sehen;
+- Trefferflächen bei 7 Breiten, normal und kompakt.
+
+In `test-gehirn-aktion.js` kommen 10 Prüfungen für den Server dazu.
+
+**Nicht testbar hier:**
+- das echte Lesen eines PDFs durch die KI;
+- ob der Worker beim Import mehrere Einträge mit eigener Quelle annimmt.
+  Der Import nahm schon bisher eine Liste, und die Sammelfreigabe gruppiert
+  nach Quelle; geprüft ist das aber erst beim ersten echten Dokument;
+- iPhone-Safari mit .docx (`DecompressionStream` gibt es dort seit iOS 16.4).
+
