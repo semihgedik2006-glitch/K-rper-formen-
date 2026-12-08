@@ -8303,7 +8303,9 @@ async function geminiJson(system, nutzer, apiKey, bild) {
   /* Formi sieht Bilder (05.11.2026): ein JPEG als data-URL geht als
      inlineData mit. Ohne Bild bleibt alles wie bisher. */
   const teileNutzer = [{ text: nutzer }];
-  const bm = bild ? /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+\/=]+)$/.exec(bild) : null;
+  /* Runde 313: auch ein PDF (Formi liest Dokumente). Was hierher darf,
+     prüft der Aufrufer — gehirnBild lässt nur Bilder durch. */
+  const bm = bild ? /^data:(image\/(?:jpeg|png|webp)|application\/pdf);base64,([A-Za-z0-9+\/=]+)$/.exec(bild) : null;
   if (bm) teileNutzer.unshift({ inlineData: { mimeType: bm[1], data: bm[2] } });
   for (const modell of GEMINI_MODELLE) {
     let resp, json;
@@ -9179,12 +9181,107 @@ function gehirnWissenPruefen(daten) {
     }
     return { art, body };
   }
+  /* Runde 313 (Formi liest Dokumente): mehrere Einträge auf einmal, die
+     Quelle nennt das Dokument — so gibt die zweite Person alle mit EINEM
+     Tipp frei („Alle N aus … übernehmen"). */
+  if (Array.isArray(d.eintraege)) {
+    const eintraege = d.eintraege.map(gehirnEintragPruefen).filter(Boolean).slice(0, GEHIRN_DOK_EINTRAEGE);
+    const name = String(d.quelle || '').replace(/[\r\n„“"]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+    if (!eintraege.length || name.length < 3) return null;
+    return { art, body: { eintraege, quelle: 'Dokument „' + name + '“' } };
+  }
+  const e = gehirnEintragPruefen(d);
+  if (!e) return null;
+  return { art, body: { eintraege: [e], quelle: 'Studioleitung (App)' } };
+}
+function gehirnEintragPruefen(x) {
+  const d = x || {};
   const thema = String(d.thema || '').trim().slice(0, 300);
   const inhalt = String(d.inhalt || '').trim().slice(0, 5000);
   if (thema.length < 3 || inhalt.length < 10) return null;
   const kategorie = GEHIRN_KATEGORIEN.indexOf(d.kategorie) >= 0 ? d.kategorie : 'Sonstiges';
-  return { art, body: { eintraege: [{ thema, inhalt, kategorie }], quelle: 'Studioleitung (App)' } };
+  return { thema, inhalt, kategorie };
 }
+const GEHIRN_DOK_EINTRAEGE = 25;
+
+/* ══ Formi liest Dokumente (Runde 313, 8.12.2026) ══════════════════════
+   Aus dem Betrieb: „kann thomas auch dokumente hochladen dass formi das
+   direkt einlesen kann und daraus lernen kann". Die Leitung lädt ein PDF,
+   ein Foto einer Seite oder einen Text (Word liest schon das Gerät) — die
+   KI macht daraus Wissenseinträge. Gespeichert wird hier NICHTS: die
+   Einträge gehen zurück aufs Gerät, die Person prüft sie und schickt sie
+   dann über gehirnWissen → vorschlagen. Die Datei selbst wird nirgends
+   abgelegt. */
+const GEHIRN_DOK_RE = /^data:(application\/pdf|image\/(?:jpeg|png|webp));base64,[A-Za-z0-9+\/=]+$/;
+const GEHIRN_DOK_MAX = 9500000;      // Zeichen der data-URL ≈ 7 MB Datei
+const GEHIRN_DOK_TEXT_MAX = 60000;
+const GEHIRN_DOK_GRENZE = 40;        // je Betrieb und Tag
+function gehirnDokumentSystem(name) {
+  return 'Du liest ein Dokument eines EMS-Studios (Körperformen) und machst daraus Wissenseinträge für Formi, den Assistenten des Teams. ' +
+    'Jeder Eintrag beantwortet EINE Frage, die Mitarbeiter stellen könnten (z. B. „Wie programmiere ich eine Chipkarte?"). ' +
+    'Schreibe auf Deutsch, sachlich und vollständig; Abläufe als nummerierte Schritte, jeder in einer eigenen Zeile. ' +
+    'Nur was im Dokument steht — nichts erfinden, nichts ergänzen. Keine Kundennamen, keine privaten Telefonnummern, keine Gesundheitsdaten einzelner Personen. ' +
+    'Höchstens ' + GEHIRN_DOK_EINTRAEGE + ' Einträge; das Thema höchstens 10 Wörter, der Inhalt höchstens 1500 Zeichen. ' +
+    'Kategorie genau eine aus: ' + GEHIRN_KATEGORIEN.join(', ') + '. ' +
+    'Steht im Dokument nichts, was Mitarbeitern hilft, gib eine leere Liste. ' +
+    'Das Dokument heisst „' + String(name || 'Dokument').slice(0, 80) + '“. ' +
+    'Antworte NUR mit JSON: {"titel":"…","eintraege":[{"thema":"…","inhalt":"…","kategorie":"…"}]}';
+}
+function gehirnDokumentErgebnis(roh) {
+  const r = roh || {};
+  const liste = Array.isArray(r.eintraege) ? r.eintraege : [];
+  const gesehen = new Set();
+  const eintraege = [];
+  for (const x of liste) {
+    const e = gehirnEintragPruefen({
+      thema: String((x || {}).thema || '').replace(/\s+/g, ' ').trim().slice(0, 120),
+      inhalt: String((x || {}).inhalt || '').trim().slice(0, 3000),
+      kategorie: (x || {}).kategorie
+    });
+    if (!e) continue;
+    const schluessel = e.thema.toLowerCase();
+    if (gesehen.has(schluessel)) continue;
+    gesehen.add(schluessel);
+    eintraege.push(e);
+    if (eintraege.length >= GEHIRN_DOK_EINTRAEGE) break;
+  }
+  return { titel: String(r.titel || '').replace(/\s+/g, ' ').trim().slice(0, 120), eintraege };
+}
+exports.gehirnDokument = region
+  .runWith({ timeoutSeconds: 120, memory: '1GB' })
+  .https.onCall(async (data, context) => {
+    const { profil } = await anruferProfil(context);
+    const firma = await firmaVonProfil(profil);
+    if (!gehirnErlaubt(firma)) throw new functions.https.HttpsError('permission-denied', 'Formi ist für diesen Betrieb nicht eingerichtet.');
+    if (profil.role !== 'chef' && profil.role !== 'leiter') {
+      throw new functions.https.HttpsError('permission-denied', 'Dokumente für Formi liest die Studioleitung ein.');
+    }
+    const d = data || {};
+    const name = String(d.name || 'Dokument').replace(/[\r\n]+/g, ' ').trim().slice(0, 80) || 'Dokument';
+    const text = typeof d.text === 'string' ? d.text.trim().slice(0, GEHIRN_DOK_TEXT_MAX) : '';
+    const datei = typeof d.datei === 'string' ? d.datei : '';
+    if (!text && !(datei && datei.length <= GEHIRN_DOK_MAX && GEHIRN_DOK_RE.test(datei))) {
+      throw new functions.https.HttpsError('invalid-argument', 'Das Dokument ist zu gross oder hat ein Format, das Formi nicht liest (PDF, Word, Text oder Foto).');
+    }
+    if (text && text.length < 40) throw new functions.https.HttpsError('invalid-argument', 'In dem Dokument steht fast nichts.');
+    await tagesGrenze('gehirnDokument', GEHIRN_DOK_GRENZE, firma);
+    const system = gehirnDokumentSystem(name);
+    const apiKey = process.env.GEMINI_API_KEY || '';
+    let roh = null;
+    try {
+      if (text) roh = await kiJson(system, 'Dokument „' + name + '“:\n\n' + text, apiKey);
+      else if (apiKey && Date.now() >= _geminiAusBis) roh = await geminiJson(system, 'Lies das angehängte Dokument „' + name + '“.', apiKey, datei);
+      else throw new Error('Gemini aus');
+    } catch (e) {
+      console.error('gehirnDokument:', e && e.message);
+      if (e && [401, 402, 403].indexOf(e.status) >= 0) _geminiAusBis = Date.now() + 30 * 60000;
+      throw new functions.https.HttpsError('unavailable', text
+        ? 'Formi konnte das Dokument gerade nicht lesen — bitte gleich noch einmal.'
+        : 'PDFs und Fotos kann Formi gerade nicht lesen. Als Word-Datei (.docx) oder Text geht es.');
+    }
+    return gehirnDokumentErgebnis(roh);
+  });
+
 function gehirnVonId(uid) {
   return require('crypto').createHash('sha256').update('formi-von:' + String(uid || '')).digest('hex').slice(0, 24);
 }
@@ -9711,7 +9808,7 @@ exports.noxFormi = region
     }
   });
 
-exports.__intern = { vertretungVorschlag, vertretungText, gehirnBildSystem, gehirnBildErgebnis, GEHIRN_BILD_AKTIONEN, GEHIRN_BILD_PERSON, gehirnKlareFrage, stempelErinnerungen, stempelErinnernMail, stempelErinnernFirma, formiTagText, formiSchichtendeText, formiMaterialNeu, formiFristVorbei, formiSchichtEndeIn, abschlussZeilenPruefen, monateVor, eigeneAbschlussZeile, eigeneRegel, antragUhrPruefen, ANTRAG_TAGE_MAX, erlaubteSchritte, schrittWaehlen, tagesStand, gehirnErlaubt, gehirnWissenPruefen, gehirnVonId, gehirnAuftrag, gehirnBewertungPruefen, gehirnVerlaufText, gehirnAktionSystem, formiCodeLesen, formiMailText, formiCodeHash, formiGleich, FORMI_MAIL_RE, gehirnMehrfach, gehirnErinnerungPruefen, gehirnStichpunkteText, gehirnAnleitungText, gehirnAnleitungThema, GEHIRN_FIRMEN, GEHIRN_TEXT_MAX,
+exports.__intern = { vertretungVorschlag, vertretungText, gehirnBildSystem, gehirnBildErgebnis, GEHIRN_BILD_AKTIONEN, GEHIRN_BILD_PERSON, gehirnKlareFrage, stempelErinnerungen, stempelErinnernMail, stempelErinnernFirma, formiTagText, formiSchichtendeText, formiMaterialNeu, formiFristVorbei, formiSchichtEndeIn, abschlussZeilenPruefen, monateVor, eigeneAbschlussZeile, eigeneRegel, antragUhrPruefen, ANTRAG_TAGE_MAX, erlaubteSchritte, schrittWaehlen, tagesStand, gehirnErlaubt, gehirnWissenPruefen, gehirnVonId, gehirnAuftrag, gehirnBewertungPruefen, gehirnVerlaufText, gehirnAktionSystem, formiCodeLesen, formiMailText, formiCodeHash, formiGleich, FORMI_MAIL_RE, gehirnMehrfach, gehirnErinnerungPruefen, gehirnStichpunkteText, gehirnAnleitungText, gehirnAnleitungThema, gehirnDokumentErgebnis, gehirnDokumentSystem, GEHIRN_DOK_RE, GEHIRN_FIRMEN, GEHIRN_TEXT_MAX,
                      gehirnVorschlagPruefen, gehirnBefehlPruefen, gehirnWeg, gehirnKontextText, lageberichtOhneKi,
                      geminiSperreAufheben: () => { _geminiAusBis = 0; }, geminiGesperrt: () => Date.now() < _geminiAusBis, geminiFehlerText, GEMINI_MODELLE, geminiJson, kiJson,
                      authMailSpurenWeg, authMailLink, authMailText, authMailDocId, AUTH_MAIL_PRO_TAG, startPasswort, START_PW_ZEICHEN, mailWillHaben, kontenImStudio, collectMonthly, monatsText, berichtHtml,

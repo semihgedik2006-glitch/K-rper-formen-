@@ -121,7 +121,9 @@ const TREFFER = (sel) => {
       }, KARTE);
       pruefe('„Merk dir, wie …" → Karte „Formi beibringen" mit Thema, Text leer', k && k.thema === 'Wie man eine Chipkarte programmiert' && k.text === '', JSON.stringify(k));
       pruefe('ohne KI-Aufruf erkannt', k && k.ki === 0, JSON.stringify(k));
-      pruefe('Knöpfe: Erzählen · In Schritte ordnen · Formi beibringen', k && k.knoepfe.join('|') === 'Erzählen|In Schritte ordnen|Formi beibringen', JSON.stringify(k && k.knoepfe));
+      /* Runde 313 („kann thomas auch dokumente hochladen dass formi das
+         direkt einlesen kann"): bei der Leitung zusätzlich „Einlesen". */
+      pruefe('Knöpfe: Erzählen · In Schritte ordnen · Formi beibringen · Einlesen (Leitung)', k && k.knoepfe.join('|') === 'Erzählen|In Schritte ordnen|Formi beibringen|Steht es in einem Dokument? Einlesen', JSON.stringify(k && k.knoepfe));
 
       await p.evaluate((sel) => document.querySelector(sel).click(), KARTE + ' [data-gwmic]');  /* pulsiert beim Zuhören */
       await p.evaluate(() => window.__sprich('Zuerst die Karte auf das Lesegerät legen.'));
